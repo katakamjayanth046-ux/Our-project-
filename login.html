@@ -1,32 +1,24 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Student Login - Avanthi E-Voting</title><script src="https://cdn.tailwindcss.com"></script><script src="./firebase-sync.js"></script></head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex items-center justify-center p-4 font-sans">
-<div class="bg-slate-900 border border-slate-800 p-6 md:p-8 rounded-2xl max-w-md w-full space-y-5 shadow-2xl">
-    <div class="text-center space-y-1">
-        <h1 class="text-2xl font-bold text-blue-400">Voter Login</h1>
-        <p class="text-xs text-slate-400">Enter your credentials to enter the Voting Booth</p>
-    </div>
-    <div class="space-y-3">
-        <input type="text" id="loginRoll" placeholder="Roll Number (e.g. 24597-CM-029)" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white uppercase">
-        <input type="password" id="loginPass" placeholder="Password" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white">
-    </div>
-    <button onclick="loginVoter()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white py-3 rounded-xl text-sm font-bold shadow-lg transition">Enter Voting Booth &rarr;</button>
-    <p class="text-center text-xs text-slate-400">New student? <a href="./register.html" class="text-blue-400 font-semibold">Register Roll No</a></p>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Voter Login</title><script src="https://cdn.tailwindcss.com"></script></head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex items-center justify-center p-4">
+<div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl max-w-md w-full space-y-4 shadow-2xl">
+<div class="text-center"><h1 class="text-xl font-bold text-blue-400">Voter Login</h1><p class="text-xs text-slate-400">Enter credentials to enter Voting Booth</p></div>
+<form id="lForm" class="space-y-3"><input id="lRoll" type="text" placeholder="Roll No (e.g. 24597-CM-029)" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2 text-sm text-white uppercase"><input id="lPass" type="password" placeholder="Password" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2 text-sm text-white"><button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white py-2.5 rounded-xl text-sm font-bold cursor-pointer">Enter Voting Booth &rarr;</button></form>
+<p class="text-center text-xs text-slate-400">New student? <a href="./register.html" class="text-blue-400 font-semibold">Register Roll No</a></p>
+<div class="text-center"><a href="./index.html" class="text-xs text-slate-500">&larr; Home</a></div>
 </div>
 <script>
-async function loginVoter() {
-    const roll = document.getElementById('loginRoll').value.trim().toLowerCase();
-    const pass = document.getElementById('loginPass').value.trim();
-    if (!roll || !pass) return alert("Enter Roll Number and Password!");
-
-    await pullFromCloud();
-    let votedList = JSON.parse(localStorage.getItem('avanthi_voted_list')) || [];
-    if (votedList.includes(roll)) return alert("Access Denied: You have already cast your vote!");
-
-    let voters = JSON.parse(localStorage.getItem('avanthi_voters')) || {};
-    if (!voters[roll] || voters[roll].pass !== pass) return alert("Invalid Roll Number or Password!");
-
-    sessionStorage.setItem('currentVoter', roll);
-    window.location.assign('./voting.html');
-}
+const DB="https://avanthi-evoting-default-rtdb.firebaseio.com";
+async function pullL(){try{const r=await fetch(`${DB}/avanthi_election.json`);if(!r.ok)return;const d=await r.json();if(!d)return;["avanthi_voters","avanthi_voted_list"].forEach(k=>{if(d[k])localStorage.setItem(k,JSON.stringify(d[k]));});["avanthi_election_status","avanthi_end_time"].forEach(k=>{if(d[k]!==undefined)localStorage.setItem(k,d[k]);});}catch(e){}}
+document.getElementById("lForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const roll=document.getElementById("lRoll").value.trim().toLowerCase(),pass=document.getElementById("lPass").value.trim();
+  if(!roll||!pass)return alert("Enter Roll Number & Password!");
+  await pullL();
+  const st=localStorage.getItem("avanthi_election_status"),end=localStorage.getItem("avanthi_end_time");
+  if(st==="closed"||(end&&new Date()>=new Date(end))){alert("Election closed! Opening Live Results.");window.location.assign("./results.html");return;}
+  if((JSON.parse(localStorage.getItem("avanthi_voted_list")||"[]")).includes(roll))return alert("You have already cast your vote!");
+  const voters=JSON.parse(localStorage.getItem("avanthi_voters")||"{}");
+  if(!voters[roll]||voters[roll].pass!==pass)return alert("Invalid Roll Number or Password!");
+  sessionStorage.setItem("currentVoter",roll);window.location.assign("./voting.html");
+});
 </script></body></html>
