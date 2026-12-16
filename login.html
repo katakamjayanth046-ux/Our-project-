@@ -1,69 +1,32 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Voter Login - Avanthi E-Voting</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-</head>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Student Login - Avanthi E-Voting</title><script src="https://cdn.tailwindcss.com"></script><script src="./firebase-sync.js"></script></head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex items-center justify-center p-4 font-sans">
-    <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl max-w-md w-full shadow-2xl space-y-6">
-        <div>
-            <h2 class="text-2xl font-bold text-emerald-400">Voter Portal Login</h2>
-            <p class="text-slate-400 text-xs mt-1">Enter registered roll number to enter ballot.</p>
-        </div>
-
-        <form onsubmit="handleLogin(event)" class="space-y-4">
-            <div>
-                <label class="block text-xs uppercase text-slate-400 mb-1">Roll Number</label>
-                <input type="text" id="loginRoll" required placeholder="e.g. 24597-cm-029" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-sm text-white font-mono focus:outline-none focus:border-emerald-500">
-            </div>
-            <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 font-semibold py-3 rounded-lg text-sm transition">
-                Proceed to Voting Booth &rarr;
-            </button>
-            <p id="loginMsg" class="text-xs text-center hidden"></p>
-        </form>
-
-        <div class="text-center">
-            <a href="./index.html" class="text-xs text-slate-400 hover:underline">&larr; Back to Home</a>
-        </div>
+<div class="bg-slate-900 border border-slate-800 p-6 md:p-8 rounded-2xl max-w-md w-full space-y-5 shadow-2xl">
+    <div class="text-center space-y-1">
+        <h1 class="text-2xl font-bold text-blue-400">Voter Login</h1>
+        <p class="text-xs text-slate-400">Enter your credentials to enter the Voting Booth</p>
     </div>
+    <div class="space-y-3">
+        <input type="text" id="loginRoll" placeholder="Roll Number (e.g. 24597-CM-029)" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white uppercase">
+        <input type="password" id="loginPass" placeholder="Password" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white">
+    </div>
+    <button onclick="loginVoter()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white py-3 rounded-xl text-sm font-bold shadow-lg transition">Enter Voting Booth &rarr;</button>
+    <p class="text-center text-xs text-slate-400">New student? <a href="./register.html" class="text-blue-400 font-semibold">Register Roll No</a></p>
+</div>
+<script>
+async function loginVoter() {
+    const roll = document.getElementById('loginRoll').value.trim().toLowerCase();
+    const pass = document.getElementById('loginPass').value.trim();
+    if (!roll || !pass) return alert("Enter Roll Number and Password!");
 
-    <script>
-        function handleLogin(e) {
-            e.preventDefault();
-            const rollInput = document.getElementById('loginRoll').value.trim();
-            const roll = rollInput.replace(/\s+/g, '').toLowerCase();
-            const msg = document.getElementById('loginMsg');
+    await pullFromCloud();
+    let votedList = JSON.parse(localStorage.getItem('avanthi_voted_list')) || [];
+    if (votedList.includes(roll)) return alert("Access Denied: You have already cast your vote!");
 
-            let voters = JSON.parse(localStorage.getItem('avanthi_voters')) || {};
-            
-            // Auto-register voter on the fly if not registered (Ensures test smooth flow)
-            if (!voters[roll]) {
-                voters[roll] = { name: rollInput, roll: roll, registeredAt: new Date().toISOString() };
-                localStorage.setItem('avanthi_voters', JSON.stringify(voters));
-            }
+    let voters = JSON.parse(localStorage.getItem('avanthi_voters')) || {};
+    if (!voters[roll] || voters[roll].pass !== pass) return alert("Invalid Roll Number or Password!");
 
-            // Check if already voted
-            const votedList = JSON.parse(localStorage.getItem('avanthi_voted_list')) || [];
-            if (votedList.includes(roll)) {
-                msg.textContent = "You have already cast your vote!";
-                msg.className = "text-xs text-center text-amber-400 font-semibold";
-                msg.classList.remove('hidden');
-                return;
-            }
-
-            // Save active voter session
-            sessionStorage.setItem('currentVoter', roll);
-            msg.textContent = "Verification Successful! Opening ballot...";
-            msg.className = "text-xs text-center text-emerald-400 font-semibold";
-            msg.classList.remove('hidden');
-
-            // GitHub Pages relative path redirect fix
-            setTimeout(() => {
-                window.location.assign('./voting.html');
-            }, 600);
-        }
-    </script>
-</body>
-</html>
+    sessionStorage.setItem('currentVoter', roll);
+    window.location.assign('./voting.html');
+}
+</script></body></html>
