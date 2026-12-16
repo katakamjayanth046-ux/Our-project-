@@ -1,50 +1,27 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Student Registration - Avanthi E-Voting</title><script src="https://cdn.tailwindcss.com"></script><script src="./firebase-sync.js"></script></head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex items-center justify-center p-4 font-sans">
-<div class="bg-slate-900 border border-slate-800 p-6 md:p-8 rounded-2xl max-w-md w-full space-y-5 shadow-2xl">
-    <div class="text-center space-y-1">
-        <h1 class="text-2xl font-bold text-blue-400">Voter Registration</h1>
-        <p class="text-xs text-slate-400">Bind your Roll Number & Device Biometric Passkey</p>
-    </div>
-    <div class="space-y-3">
-        <input type="text" id="regName" placeholder="Full Name" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white">
-        <input type="text" id="regRoll" placeholder="Roll Number (e.g. 24597-CM-029)" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white uppercase">
-        <input type="password" id="regPass" placeholder="Create Password" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white">
-    </div>
-    <button onclick="registerVoter()" class="w-full bg-blue-600 hover:bg-blue-500 text-white py-3 rounded-xl text-sm font-bold shadow-lg transition">Register & Setup Fingerprint 🔒</button>
-    <p class="text-center text-xs text-slate-400">Already registered? <a href="./login.html" class="text-blue-400 font-semibold">Login Here</a></p>
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Voter Registration</title><script src="https://cdn.tailwindcss.com"></script></head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex items-center justify-center p-4">
+<div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl max-w-md w-full space-y-4 shadow-2xl">
+<div class="text-center"><h1 class="text-xl font-bold text-blue-400">Voter Registration</h1><p class="text-xs text-slate-400">Bind Roll Number & Device Biometric Passkey</p></div>
+<form id="rForm" class="space-y-3"><input id="rName" type="text" placeholder="Full Name" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2 text-sm text-white"><input id="rRoll" type="text" placeholder="Roll No (e.g. 24597-CM-029)" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2 text-sm text-white uppercase"><input id="rPass" type="password" placeholder="Create Password" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2 text-sm text-white"><button type="submit" class="w-full bg-blue-600 hover:bg-blue-500 text-white py-2.5 rounded-xl text-sm font-bold cursor-pointer">Register & Setup Fingerprint 🔒</button></form>
+<p class="text-center text-xs text-slate-400">Registered? <a href="./login.html" class="text-blue-400 font-semibold">Login Here</a></p>
 </div>
 <script>
-function bufferToBase64(buf) { return btoa(String.fromCharCode(...new Uint8Array(buf))); }
-async function registerVoter() {
-    const name = document.getElementById('regName').value.trim();
-    const roll = document.getElementById('regRoll').value.trim().toLowerCase();
-    const pass = document.getElementById('regPass').value.trim();
-    if (!name || !roll || !pass) return alert("Please fill all fields!");
-
-    await pullFromCloud();
-    let voters = JSON.parse(localStorage.getItem('avanthi_voters')) || {};
-    if (voters[roll]) return alert("Roll number already registered! Please login.");
-
-    try {
-        if (!window.PublicKeyCredential) return alert("Biometric Passkey not supported on this browser/device!");
-        const cred = await navigator.credentials.create({
-            publicKey: {
-                challenge: new Uint8Array([65, 118, 97, 110, 116, 104, 105, 50, 48, 50, 54]),
-                rp: { name: "Avanthi E-Voting" },
-                user: { id: new TextEncoder().encode(roll), name: roll, displayName: name },
-                pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }],
-                authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" },
-                timeout: 60000
-            }
-        });
-        voters[roll] = { name, pass, credId: bufferToBase64(cred.rawId) };
-        localStorage.setItem('avanthi_voters', JSON.stringify(voters));
-        await syncToCloud('avanthi_voters', voters);
-        alert("Registration & Biometric Passkey Saved to Cloud! ✓");
-        window.location.assign('./login.html');
-    } catch (e) {
-        alert("Fingerprint setup failed or cancelled! Registration rejected.");
-    }
-}
+const DB="https://avanthi-evoting-default-rtdb.firebaseio.com";
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
+async function pullV(){try{const r=await fetch(`${DB}/avanthi_election/avanthi_voters.json`);if(r.ok){const d=await r.json();if(d)localStorage.setItem("avanthi_voters",JSON.stringify(d));}}catch(e){}}
+async function putV(v){try{await fetch(`${DB}/avanthi_election/avanthi_voters.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(v)});}catch(e){}}
+document.getElementById("rForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const name=document.getElementById("rName").value.trim(),roll=document.getElementById("rRoll").value.trim().toLowerCase(),pass=document.getElementById("rPass").value.trim();
+  if(!name||!roll||!pass)return alert("Fill all fields!");
+  await pullV();const voters=JSON.parse(localStorage.getItem("avanthi_voters")||"{}");
+  if(voters[roll])return alert("Already registered! Please login.");
+  try{
+    if(!window.PublicKeyCredential)return alert("Passkey not supported!");
+    const cred=await navigator.credentials.create({publicKey:{challenge:new Uint8Array([65,118,97,110,116,104,105,50,48,50,54]),rp:{name:"Avanthi E-Voting"},user:{id:new TextEncoder().encode(roll),name:roll,displayName:name},pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required"},timeout:60000}});
+    voters[roll]={name,pass,credId:b64(cred.rawId)};
+    localStorage.setItem("avanthi_voters",JSON.stringify(voters));
+    await putV(voters);alert("Registered & Fingerprint Saved! ✓");window.location.assign("./login.html");
+  }catch(err){alert("Fingerprint setup failed or cancelled!");}
+});
 </script></body></html>
