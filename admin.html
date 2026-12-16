@@ -8,7 +8,7 @@
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans p-4 md:p-8">
 
-    <!-- 🔒 ADMIN LOGIN SCREEN -->
+    <!-- Admin Login Lock -->
     <div id="adminLoginScreen" class="min-h-[85vh] flex items-center justify-center">
         <div class="bg-slate-900 border border-slate-800 p-6 md:p-8 rounded-2xl max-w-sm w-full space-y-5 shadow-2xl">
             <div class="text-center space-y-1">
@@ -16,42 +16,42 @@
                 <h1 class="text-xl font-bold text-white">Admin Authentication</h1>
                 <p class="text-xs text-slate-400">Authorized Election Officers Only</p>
             </div>
-            <div class="space-y-3">
-                <input type="text" id="adminUser" value="admin" placeholder="Admin Username (admin)" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500">
-                <input type="password" id="adminPass" placeholder="Admin Password (avanthi2026)" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500">
-            </div>
-            <button type="button" id="loginBtn" class="w-full bg-blue-600 hover:bg-blue-500 active:scale-95 text-white py-2.5 rounded-xl text-sm font-bold shadow-lg transition cursor-pointer">Unlock Admin Dashboard &rarr;</button>
+            <form id="adminLoginForm" class="space-y-3">
+                <input type="text" id="adminUser" placeholder="Admin ID (admin)" autocomplete="username" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500">
+                <input type="password" id="adminPass" placeholder="Admin Password (avanthi2026)" autocomplete="current-password" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500">
+                <button type="submit" id="unlockAdminBtn" class="w-full bg-blue-600 hover:bg-blue-500 active:scale-95 text-white py-2.5 rounded-xl text-sm font-bold shadow-lg transition cursor-pointer">Unlock Admin Dashboard &rarr;</button>
+            </form>
             <div class="text-center">
                 <a href="./index.html" class="text-xs text-slate-400 hover:text-white">&larr; Back to Home</a>
             </div>
         </div>
     </div>
 
-    <!-- 🛠️ MAIN ADMIN DASHBOARD -->
+    <!-- Main Admin Dashboard -->
     <div id="adminDashboard" class="hidden max-w-5xl mx-auto space-y-6">
         <header class="flex flex-wrap justify-between items-center border-b border-slate-800 pb-4 gap-3">
             <div>
                 <h1 class="text-2xl font-bold text-blue-400">Admin Election Control Panel</h1>
-                <p id="syncBadge" class="text-xs text-emerald-400">● Ready & Connected</p>
+                <p id="syncStatusText" class="text-xs text-emerald-400">● Cloud Sync Active (All Devices)</p>
             </div>
             <div class="flex gap-2">
-                <a href="./results.html" class="text-xs bg-blue-600/20 text-blue-400 border border-blue-500/30 px-3 py-1.5 rounded-lg">View Live Results</a>
-                <button type="button" onclick="adminLogout()" class="text-xs bg-red-600/20 text-red-400 border border-red-500/30 px-3 py-1.5 rounded-lg cursor-pointer">Logout</button>
+                <a href="./results.html" class="text-xs bg-blue-600/20 text-blue-400 border border-blue-500/30 px-3 py-1.5 rounded-lg">Live Results</a>
+                <button type="button" id="adminLogoutBtn" class="text-xs bg-red-600/20 text-red-400 border border-red-500/30 px-3 py-1.5 rounded-lg cursor-pointer">Logout</button>
             </div>
         </header>
 
-        <!-- Stats -->
+        <!-- Live Election Metrics -->
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl">
                 <p class="text-xs text-slate-400">Registered Voters</p>
                 <p id="statVoters" class="text-2xl font-bold text-white mt-1">0</p>
             </div>
             <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl">
-                <p class="text-xs text-slate-400">Total Votes Cast</p>
+                <p class="text-xs text-slate-400">Votes Cast</p>
                 <p id="statVotes" class="text-2xl font-bold text-emerald-400 mt-1">0</p>
             </div>
             <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl">
-                <p class="text-xs text-slate-400">Turnout Percentage</p>
+                <p class="text-xs text-slate-400">Turnout</p>
                 <p id="statTurnout" class="text-2xl font-bold text-blue-400 mt-1">0%</p>
             </div>
             <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl">
@@ -60,56 +60,56 @@
             </div>
         </div>
 
-        <!-- Timer & Status -->
+        <!-- Timer & Status Control -->
         <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl space-y-4">
-            <h2 class="text-lg font-bold text-slate-200">⏱️ Election Schedule & Controls</h2>
+            <h2 class="text-lg font-bold text-slate-200">⏱️ Election Timer & Status Control</h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                    <label class="text-xs text-slate-400 block mb-1">Set Election End Date & Time</label>
+                    <label class="text-xs text-slate-400 block mb-1">Election End Date & Time</label>
                     <input type="datetime-local" id="endTimeInput" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
                 </div>
                 <div class="flex items-end gap-2">
-                    <button type="button" onclick="saveElectionSettings('active')" class="flex-1 bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white py-2.5 rounded-xl text-xs font-bold cursor-pointer">Launch / Resume Election</button>
-                    <button type="button" onclick="saveElectionSettings('closed')" class="flex-1 bg-red-600 hover:bg-red-500 active:scale-95 text-white py-2.5 rounded-xl text-xs font-bold cursor-pointer">Close & Declare Winner</button>
+                    <button type="button" id="launchElectionBtn" class="flex-1 bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white py-2.5 rounded-xl text-xs font-bold cursor-pointer">Launch / Sync Election</button>
+                    <button type="button" id="closeElectionBtn" class="flex-1 bg-red-600 hover:bg-red-500 active:scale-95 text-white py-2.5 rounded-xl text-xs font-bold cursor-pointer">Close & Declare Winner</button>
                 </div>
             </div>
             <div class="flex items-center gap-2 pt-1">
-                <input type="checkbox" id="notaToggle" onchange="toggleNota()" class="w-4 h-4 accent-blue-600 cursor-pointer">
-                <label for="notaToggle" class="text-xs text-slate-300 cursor-pointer">Enable NOTA (None of the Above) option on Voting Ballot</label>
+                <input type="checkbox" id="notaToggle" class="w-4 h-4 accent-blue-600 cursor-pointer">
+                <label for="notaToggle" class="text-xs text-slate-300 cursor-pointer">Enable NOTA (None of the Above) on Ballot</label>
             </div>
         </div>
 
-        <!-- Add Candidate -->
+        <!-- Add Candidate + Photo Upload -->
         <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl space-y-4">
-            <h2 class="text-lg font-bold text-blue-400">➕ Add Contesting Candidate</h2>
+            <h2 class="text-lg font-bold text-blue-400">➕ Add Candidate & Photo</h2>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div class="space-y-3">
                     <input type="text" id="candName" placeholder="Candidate Full Name" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white">
                     <input type="text" id="candDept" placeholder="Branch & Position (e.g. CME - President)" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white">
-                    <input type="text" id="candManifesto" placeholder="Short Manifesto / Slogan" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white">
+                    <input type="text" id="candManifesto" placeholder="Manifesto / Slogan" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white">
                 </div>
                 <div class="bg-slate-800/50 border border-dashed border-slate-700 rounded-xl p-4 flex flex-col items-center justify-center text-center space-y-2">
-                    <img id="photoPreview" src="https://via.placeholder.com/80?text=Photo" class="w-16 h-16 rounded-full object-cover border border-slate-600">
+                    <img id="photoPreview" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><rect width='80' height='80' fill='%231e293b'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%2394a3b8' font-size='12' font-family='sans-serif'>Photo</text></svg>" class="w-16 h-16 rounded-full object-cover border border-slate-600">
                     <label class="cursor-pointer bg-slate-700 hover:bg-slate-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">
-                        📁 Choose Candidate Photo from Gallery
-                        <input type="file" id="candPhotoFile" accept="image/*" onchange="handlePhotoUpload(event)" class="hidden">
+                        📁 Upload Candidate Photo
+                        <input type="file" id="candPhotoFile" accept="image/*" class="hidden">
                     </label>
-                    <p id="photoStatus" class="text-[11px] text-slate-400">Supports JPG, PNG (Auto-compressed)</p>
+                    <p id="photoStatus" class="text-[11px] text-slate-400">Auto-compressed for fast cloud sync</p>
                 </div>
             </div>
-            <button type="button" onclick="addCandidate()" class="bg-blue-600 hover:bg-blue-500 active:scale-95 text-white px-6 py-2.5 rounded-xl text-xs font-bold shadow-lg cursor-pointer">Add Candidate & Sync to All Devices</button>
+            <button type="button" id="addCandidateBtn" class="bg-blue-600 hover:bg-blue-500 active:scale-95 text-white px-6 py-2.5 rounded-xl text-xs font-bold shadow-lg cursor-pointer">Save & Sync Candidate</button>
         </div>
 
-        <!-- Active Candidates -->
+        <!-- Candidate List -->
         <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl space-y-3">
             <div class="flex justify-between items-center">
-                <h2 class="text-lg font-bold text-slate-200">📋 Contesting Candidates</h2>
-                <button type="button" onclick="resetElection()" class="text-xs bg-red-600/20 text-red-400 border border-red-500/30 px-3 py-1.5 rounded-lg hover:bg-red-600 hover:text-white transition cursor-pointer">Reset Entire Election</button>
+                <h2 class="text-lg font-bold text-slate-200">📋 Active Candidates</h2>
+                <button type="button" id="resetElectionBtn" class="text-xs bg-red-600/20 text-red-400 border border-red-500/30 px-3 py-1.5 rounded-lg hover:bg-red-600 hover:text-white transition cursor-pointer">Reset Election Data</button>
             </div>
             <div id="adminCandList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
         </div>
 
-        <!-- Student Feedback -->
+        <!-- Student Feedbacks -->
         <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl space-y-3">
             <h2 class="text-lg font-bold text-slate-200">💬 Student Feedback Logs</h2>
             <div id="feedbackLogs" class="space-y-2 max-h-48 overflow-y-auto"></div>
@@ -118,216 +118,222 @@
 
 <script>
 const DB_URL = "https://avanthi-evoting-default-rtdb.firebaseio.com";
-const ADMIN_CREDENTIALS = { user: "admin", pass: "avanthi2026" };
-let uploadedPhotoBase64 = "";
+const ADMIN_AUTH = { id: "admin", pass: "avanthi2026" };
+let compressedPhotoData = "";
 
-// Built-in Safe Cloud Sync Functions (Never blocks UI!)
 async function syncToCloud(key, data) {
     try {
-        await fetch(${DB_URL}/avanthi_election/${key}.json, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
+        await fetch(`${DB_URL}/avanthi_election/${key}.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify(data)
         });
-    } catch (e) { console.warn("Cloud sync skipped:", e); }
+    } catch (err) {
+        console.warn("Cloud sync error:", err);
+    }
 }
 
 async function pullFromCloud() {
     try {
-        const res = await fetch(${DB_URL}/avanthi_election.json);
+        const res = await fetch(`${DB_URL}/avanthi_election.json`);
         if (!res.ok) return;
-        const cloudData = await res.json();
-        if (cloudData) {
-            if (cloudData.avanthi_candidates) localStorage.setItem('avanthi_candidates', JSON.stringify(cloudData.avanthi_candidates));
-            if (cloudData.avanthi_voters) localStorage.setItem('avanthi_voters', JSON.stringify(cloudData.avanthi_voters));
-            if (cloudData.avanthi_voted_list) localStorage.setItem('avanthi_voted_list', JSON.stringify(cloudData.avanthi_voted_list));
-            if (cloudData.avanthi_nota_votes !== undefined) localStorage.setItem('avanthi_nota_votes', cloudData.avanthi_nota_votes);
-            if (cloudData.avanthi_end_time) localStorage.setItem('avanthi_end_time', cloudData.avanthi_end_time);
-            if (cloudData.avanthi_election_status) localStorage.setItem('avanthi_election_status', cloudData.avanthi_election_status);
-            if (cloudData.avanthi_nota_enabled !== undefined) localStorage.setItem('avanthi_nota_enabled', cloudData.avanthi_nota_enabled);
-            if (cloudData.avanthi_feedbacks) localStorage.setItem('avanthi_feedbacks', JSON.stringify(cloudData.avanthi_feedbacks));
-        }
-    } catch (e) { console.warn("Cloud pull skipped:", e); }
+        const data = await res.json();
+        if (!data) return;
+        if (data.avanthi_candidates) localStorage.setItem("avanthi_candidates", JSON.stringify(data.avanthi_candidates));
+        if (data.avanthi_voters) localStorage.setItem("avanthi_voters", JSON.stringify(data.avanthi_voters));
+        if (data.avanthi_voted_list) localStorage.setItem("avanthi_voted_list", JSON.stringify(data.avanthi_voted_list));
+        if (data.avanthi_nota_votes !== undefined) localStorage.setItem("avanthi_nota_votes", data.avanthi_nota_votes);
+        if (data.avanthi_end_time !== undefined) localStorage.setItem("avanthi_end_time", data.avanthi_end_time);
+        if (data.avanthi_election_status) localStorage.setItem("avanthi_election_status", data.avanthi_election_status);
+        if (data.avanthi_nota_enabled !== undefined) localStorage.setItem("avanthi_nota_enabled", data.avanthi_nota_enabled);
+        if (data.avanthi_feedbacks) localStorage.setItem("avanthi_feedbacks", JSON.stringify(data.avanthi_feedbacks));
+    } catch (err) {
+        console.warn("Cloud pull error:", err);
+    }
 }
 
-// Attach Login Event Safely
-document.getElementById('loginBtn').addEventListener('click', verifyAdminLogin);
-document.getElementById('adminPass').addEventListener('keypress', function(e) {
-    if (e.key === 'Enter') verifyAdminLogin();
-});
+document.addEventListener("DOMContentLoaded", () => {
+    document.getElementById("adminLoginForm").addEventListener("submit", handleAdminLogin);
+    document.getElementById("adminLogoutBtn").addEventListener("click", handleAdminLogout);
+    document.getElementById("launchElectionBtn").addEventListener("click", () => updateElection("active"));
+    document.getElementById("closeElectionBtn").addEventListener("click", () => updateElection("closed"));
+    document.getElementById("notaToggle").addEventListener("change", handleNotaToggle);
+    document.getElementById("candPhotoFile").addEventListener("change", handlePhotoSelect);
+    document.getElementById("addCandidateBtn").addEventListener("click", handleAddCandidate);
+    document.getElementById("resetElectionBtn").addEventListener("click", handleResetElection);
 
-window.addEventListener('DOMContentLoaded', function() {
-    if (sessionStorage.getItem('avanthi_admin_auth') === 'true') {
-        showDashboard();
+    if (sessionStorage.getItem("avanthi_admin_logged_in") === "true") {
+        openAdminDashboard();
     }
 });
 
-function verifyAdminLogin() {
-    const u = document.getElementById('adminUser').value.trim();
-    const p = document.getElementById('adminPass').value.trim();
-    if (u === ADMIN_CREDENTIALS.user && p === ADMIN_CREDENTIALS.pass) {
-        sessionStorage.setItem('avanthi_admin_auth', 'true');
-        showDashboard();
+function handleAdminLogin(e) {
+    e.preventDefault();
+    const id = document.getElementById("adminUser").value.trim();
+    const pass = document.getElementById("adminPass").value.trim();
+    if (id === ADMIN_AUTH.id && pass === ADMIN_AUTH.pass) {
+        sessionStorage.setItem("avanthi_admin_logged_in", "true");
+        openAdminDashboard();
     } else {
-        alert("Wrong Username or Password! Use admin / avanthi2026");
+        alert("Invalid Admin ID or Password! Use admin / avanthi2026");
     }
 }
 
-function adminLogout() {
-    sessionStorage.removeItem('avanthi_admin_auth');
+function handleAdminLogout() {
+    sessionStorage.removeItem("avanthi_admin_logged_in");
     location.reload();
 }
 
-async function showDashboard() {
-    document.getElementById('adminLoginScreen').classList.add('hidden');
-    document.getElementById('adminDashboard').classList.remove('hidden');
-    
-    // Render local immediately so UI never freezes
-    loadDashboardUI();
-    
-    // Then pull fresh cloud data in background
-    document.getElementById('syncBadge').textContent = "↻ Syncing with Firebase Cloud...";
+async function openAdminDashboard() {
+    document.getElementById("adminLoginScreen").classList.add("hidden");
+    document.getElementById("adminDashboard").classList.remove("hidden");
+    refreshDashboardView();
+    document.getElementById("syncStatusText").textContent = "↻ Syncing with Firebase Cloud...";
     await pullFromCloud();
-    loadDashboardUI();
-    document.getElementById('syncBadge').textContent = "● Live Firebase Cloud Sync Active";
+    refreshDashboardView();
+    document.getElementById("syncStatusText").textContent = "● Cloud Sync Active (All Devices)";
 }
 
-function loadDashboardUI() {
-    document.getElementById('endTimeInput').value = localStorage.getItem('avanthi_end_time') || '';
-    document.getElementById('notaToggle').checked = localStorage.getItem('avanthi_nota_enabled') === 'true';
-    updateStats();
-    renderCandidates();
-    renderFeedbacks();
+function refreshDashboardView() {
+    document.getElementById("endTimeInput").value = localStorage.getItem("avanthi_end_time") || "";
+    document.getElementById("notaToggle").checked = localStorage.getItem("avanthi_nota_enabled") === "true";
+    renderStats();
+    renderCandidateCards();
+    renderFeedbackList();
 }
 
-function handlePhotoUpload(event) {
-    const file = event.target.files[0];
+function handlePhotoSelect(e) {
+    const file = e.target.files && e.target.files[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = function(e) {
+    reader.onload = (ev) => {
         const img = new Image();
-        img.onload = function() {
-            const canvas = document.createElement('canvas');
-            const MAX_SIZE = 200;
+        img.onload = () => {
+            const canvas = document.createElement("canvas");
+            const maxDim = 200;
             let w = img.width, h = img.height;
-            if (w > h) { if (w > MAX_SIZE) { h *= MAX_SIZE / w; w = MAX_SIZE; } }
-            else { if (h > MAX_SIZE) { w *= MAX_SIZE / h; h = MAX_SIZE; } }
-            canvas.width = w; canvas.height = h;
-            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-            uploadedPhotoBase64 = canvas.toDataURL('image/jpeg', 0.75);
-            document.getElementById('photoPreview').src = uploadedPhotoBase64;
-            document.getElementById('photoStatus').textContent = "✓ Photo ready!";
-            document.getElementById('photoStatus').className = "text-[11px] text-emerald-400 font-semibold";
+            if (w > h && w > maxDim) { h = Math.round(h * maxDim / w); w = maxDim; }
+            else if (h >= w && h > maxDim) { w = Math.round(w * maxDim / h); h = maxDim; }
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+            compressedPhotoData = canvas.toDataURL("image/jpeg", 0.75);
+            document.getElementById("photoPreview").src = compressedPhotoData;
+            document.getElementById("photoStatus").textContent = "✓ Photo compressed & ready";
+            document.getElementById("photoStatus").className = "text-[11px] text-emerald-400 font-semibold";
         };
-        img.src = e.target.result;
+        img.src = ev.target.result;
     };
     reader.readAsDataURL(file);
 }
 
-async function addCandidate() {
-    const name = document.getElementById('candName').value.trim();
-    const dept = document.getElementById('candDept').value.trim();
-    const manifesto = document.getElementById('candManifesto').value.trim() || "Committed to student welfare.";
-    const photo = uploadedPhotoBase64 || https://via.placeholder.com/150?text=${encodeURIComponent(name)};
+async function handleAddCandidate() {
+    const name = document.getElementById("candName").value.trim();
+    const dept = document.getElementById("candDept").value.trim();
+    const manifesto = document.getElementById("candManifesto").value.trim() || "Committed to student welfare.";
+    if (!name || !dept) {
+        alert("Please enter Candidate Name and Branch/Position.");
+        return;
+    }
+    const fallbackAvatar = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><rect width='120' height='120' fill='%231e3a8a'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-size='36' font-family='sans-serif'>${name.charAt(0).toUpperCase()}</text></svg>`);
+    const photo = compressedPhotoData || fallbackAvatar;
 
-    if (!name || !dept) return alert("Please enter Candidate Name and Branch/Position!");
+    const candidates = JSON.parse(localStorage.getItem("avanthi_candidates") || "[]");
+    candidates.push({ id: Date.now(), name, dept, manifesto, photo, votes: 0 });
+    localStorage.setItem("avanthi_candidates", JSON.stringify(candidates));
 
-    let candidates = JSON.parse(localStorage.getItem('avanthi_candidates')) || [];
-    candidates.push({ id: Date.now(), name, dept, photo, manifesto, votes: 0 });
-    localStorage.setItem('avanthi_candidates', JSON.stringify(candidates));
-    
-    renderCandidates();
-    document.getElementById('candName').value = '';
-    document.getElementById('candDept').value = '';
-    document.getElementById('candManifesto').value = '';
-    document.getElementById('candPhotoFile').value = '';
-    document.getElementById('photoPreview').src = 'https://via.placeholder.com/80?text=Photo';
-    document.getElementById('photoStatus').textContent = 'Supports JPG, PNG (Auto-compressed)';
-    uploadedPhotoBase64 = "";
+    document.getElementById("candName").value = "";
+    document.getElementById("candDept").value = "";
+    document.getElementById("candManifesto").value = "";
+    document.getElementById("candPhotoFile").value = "";
+    document.getElementById("photoPreview").src = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><rect width='80' height='80' fill='%231e293b'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%2394a3b8' font-size='12' font-family='sans-serif'>Photo</text></svg>";
+    document.getElementById("photoStatus").textContent = "Auto-compressed for fast cloud sync";
+    document.getElementById("photoStatus").className = "text-[11px] text-slate-400";
+    compressedPhotoData = "";
 
-    await syncToCloud('avanthi_candidates', candidates);
+    renderCandidateCards();
+    await syncToCloud("avanthi_candidates", candidates);
     alert("Candidate added & synced to Cloud!");
 }
 
-async function removeCandidate(id) {
-    if (!confirm("Remove this candidate?")) return;
-    let candidates = JSON.parse(localStorage.getItem('avanthi_candidates')) || [];
-    candidates = candidates.filter(c => c.id !== id);
-    localStorage.setItem('avanthi_candidates', JSON.stringify(candidates));
-    renderCandidates();
-    await syncToCloud('avanthi_candidates', candidates);
+async function deleteCandidate(id) {
+    if (!confirm("Delete this candidate?")) return;
+    let candidates = JSON.parse(localStorage.getItem("avanthi_candidates") || "[]");
+    candidates = candidates.filter((c) => c.id !== id);
+    localStorage.setItem("avanthi_candidates", JSON.stringify(candidates));
+    renderCandidateCards();
+    await syncToCloud("avanthi_candidates", candidates);
 }
 
-function renderCandidates() {
-    const list = document.getElementById('adminCandList');
-    let candidates = JSON.parse(localStorage.getItem('avanthi_candidates')) || [];
-    if (candidates.length === 0) {
-        list.innerHTML = '<p class="text-xs text-slate-500">No candidates added yet.</p>';
+function renderCandidateCards() {
+    const container = document.getElementById("adminCandList");
+    const candidates = JSON.parse(localStorage.getItem("avanthi_candidates") || "[]");
+    if (!candidates.length) {
+        container.innerHTML = '<p class="text-xs text-slate-500">No candidates added yet.</p>';
         return;
     }
-    list.innerHTML = candidates.map(c => `
+    container.innerHTML = candidates.map((c) => `
         <div class="flex items-center justify-between bg-slate-800/60 p-3 rounded-xl border border-slate-800 gap-3">
             <div class="flex items-center gap-3 min-w-0">
-                <img src="${c.photo}" class="w-12 h-12 rounded-xl object-cover border border-slate-700 shrink-0">
+                <img src="${c.photo}" alt="${c.name}" class="w-12 h-12 rounded-xl object-cover border border-slate-700 shrink-0">
                 <div class="truncate">
                     <p class="font-bold text-sm text-white truncate">${c.name}</p>
                     <p class="text-xs text-blue-400 truncate">${c.dept}</p>
                     <p class="text-[11px] text-emerald-400 font-mono">Votes: ${c.votes || 0}</p>
                 </div>
             </div>
-            <button type="button" onclick="removeCandidate(${c.id})" class="text-xs bg-red-600/20 text-red-400 hover:bg-red-600 hover:text-white px-3 py-1.5 rounded-lg shrink-0 transition cursor-pointer">Delete</button>
+            <button type="button" onclick="deleteCandidate(${c.id})" class="text-xs bg-red-600/20 text-red-400 hover:bg-red-600 hover:text-white px-3 py-1.5 rounded-lg shrink-0 transition cursor-pointer">Delete</button>
         </div>
-    `).join('');
+    `).join("");
 }
 
-async function saveElectionSettings(status) {
-    const endTime = document.getElementById('endTimeInput').value;
-    localStorage.setItem('avanthi_end_time', endTime);
-    localStorage.setItem('avanthi_election_status', status);
-    updateStats();
-    await syncToCloud('avanthi_end_time', endTime);
-    await syncToCloud('avanthi_election_status', status);
-    alert(Election status updated to "${status.toUpperCase()}"!);
+async function updateElection(status) {
+    const endTime = document.getElementById("endTimeInput").value;
+    localStorage.setItem("avanthi_end_time", endTime);
+    localStorage.setItem("avanthi_election_status", status);
+    renderStats();
+    await syncToCloud("avanthi_end_time", endTime);
+    await syncToCloud("avanthi_election_status", status);
+    alert(`Election status set to ${status.toUpperCase()} and synced to all devices!`);
 }
 
-async function toggleNota() {
-    const enabled = document.getElementById('notaToggle').checked;
-    localStorage.setItem('avanthi_nota_enabled', enabled);
-    await syncToCloud('avanthi_nota_enabled', enabled);
+async function handleNotaToggle(e) {
+    const enabled = e.target.checked;
+    localStorage.setItem("avanthi_nota_enabled", enabled);
+    await syncToCloud("avanthi_nota_enabled", enabled);
 }
 
-function updateStats() {
-    const voters = Object.keys(JSON.parse(localStorage.getItem('avanthi_voters')) || {}).length;
-    const voted = (JSON.parse(localStorage.getItem('avanthi_voted_list')) || []).length;
+function renderStats() {
+    const voters = Object.keys(JSON.parse(localStorage.getItem("avanthi_voters") || "{}")).length;
+    const voted = (JSON.parse(localStorage.getItem("avanthi_voted_list") || "[]")).length;
     const turnout = voters > 0 ? Math.round((voted / voters) * 100) : 0;
-    const status = localStorage.getItem('avanthi_election_status') || 'active';
-
-    document.getElementById('statVoters').textContent = voters;
-    document.getElementById('statVotes').textContent = voted;
-    document.getElementById('statTurnout').textContent = turnout + '%';
-    document.getElementById('statStatus').textContent = status.toUpperCase();
+    const status = localStorage.getItem("avanthi_election_status") || "active";
+    document.getElementById("statVoters").textContent = voters;
+    document.getElementById("statVotes").textContent = voted;
+    document.getElementById("statTurnout").textContent = turnout + "%";
+    document.getElementById("statStatus").textContent = status.toUpperCase();
 }
 
-function renderFeedbacks() {
-    const box = document.getElementById('feedbackLogs');
-    const fbs = JSON.parse(localStorage.getItem('avanthi_feedbacks')) || [];
-    if (fbs.length === 0) {
-        box.innerHTML = '<p class="text-xs text-slate-500">No student remarks submitted yet.</p>';
+function renderFeedbackList() {
+    const box = document.getElementById("feedbackLogs");
+    const items = JSON.parse(localStorage.getItem("avanthi_feedbacks") || "[]");
+    if (!items.length) {
+        box.innerHTML = '<p class="text-xs text-slate-500">No feedback received yet.</p>';
         return;
     }
-    box.innerHTML = fbs.map(f => `
-        <div class="bg-slate-800/40 p-2.5 rounded-lg border border-slate-800 text-xs flex justify-between">
-            <span><strong class="text-blue-400">${f.voterId.toUpperCase()}:</strong> ${f.message}</span>
-            <span class="text-slate-500">${f.time}</span>
+    box.innerHTML = items.map((f) => `
+        <div class="bg-slate-800/40 p-2.5 rounded-lg border border-slate-800 text-xs flex justify-between gap-2">
+            <span><strong class="text-blue-400">${(f.voterId || "VOTER").toUpperCase()}:</strong> ${f.message}</span>
+            <span class="text-slate-500 shrink-0">${f.time || ""}</span>
         </div>
-    `).join('');
+    `).join("");
 }
 
-async function resetElection() {
-    if (!confirm("⚠️ Warning: Delete all candidates, votes, receipts, and voters?")) return;
+async function handleResetElection() {
+    if (!confirm("Reset all candidates, votes, receipts, and voters from local and cloud?")) return;
     localStorage.clear();
-    try { await fetch(${DB_URL}/avanthi_election.json, { method: 'DELETE' }); } catch(e){}
-    alert("All Cloud & Local data cleared!");
+    try { await fetch(`${DB_URL}/avanthi_election.json`, { method: "DELETE" }); } catch (err) {}
+    alert("Election reset complete!");
     location.reload();
 }
 </script>
